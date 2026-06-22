@@ -1,56 +1,74 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { desafiosService } from '../services/api';
 
-const ChallengeContext = createContext();
+const ChallengeContext = createContext(null);
 
 export const ChallengeProvider = ({ children }) => {
-  const [desafios, setDesafios] = useState([]);
-  const [desafioAtual, setDesafioAtual] = useState(null);
-  const [linguagem, setLinguagem] = useState('javascript');
-  const [codigo, setCodigo] = useState('');
-  const [resultados, setResultados] = useState(null);
-  const [carregando, setCarregando] = useState(false);
+  const [challenges, setChallenges] = useState([]);
+  const [activeChallenge, setActiveChallenge] = useState(null);
+  const [language, setLanguage] = useState('javascript');
+  const [code, setCode] = useState('');
+  const [executionResults, setExecutionResults] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    carregarDesafios();
+    let isMounted = true;
+
+    const loadChallenges = async () => {
+      try {
+        const response = await desafiosService.listar();
+        if (!isMounted) return;
+
+        setChallenges(response.data);
+        if (response.data.length > 0) {
+          setActiveChallenge(response.data[0]);
+        }
+      } catch (error) {
+        if (!isMounted) return;
+        console.error('Error loading challenges:', error);
+      }
+    };
+
+    loadChallenges();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  const carregarDesafios = async () => {
-    try {
-      const response = await desafiosService.listar();
-      setDesafios(response.data);
-      if (response.data.length > 0) {
-        setDesafioAtual(response.data[0]);
-      }
-    } catch (error) {
-      console.error('Erro ao carregar desafios:', error);
-    }
+  const selectChallenge = (id) => {
+    const challenge = challenges.find((d) => d.id === id);
+    setActiveChallenge(challenge);
+    setExecutionResults(null);
+    setCode('');
   };
 
-  const selecionarDesafio = (id) => {
-    const desafio = desafios.find(d => d.id === id);
-    setDesafioAtual(desafio);
-    setResultados(null);
-    setCodigo('');
-  };
-
-  return (
-    <ChallengeContext.Provider value={{
-      desafios,
-      desafioAtual,
-      linguagem,
-      setLinguagem,
-      codigo,
-      setCodigo,
-      resultados,
-      setResultados,
-      carregando,
-      setCarregando,
-      selecionarDesafio
-    }}>
-      {children}
-    </ChallengeContext.Provider>
+  const value = useMemo(
+    () => ({
+      challenges,
+      activeChallenge,
+      language,
+      setLanguage,
+      code,
+      setCode,
+      executionResults,
+      setExecutionResults,
+      isLoading,
+      setIsLoading,
+      selectChallenge
+    }),
+    [
+      challenges,
+      activeChallenge,
+      language,
+      code,
+      executionResults,
+      isLoading
+    ]
   );
+
+  return <ChallengeContext.Provider value={value}>{children}</ChallengeContext.Provider>;
 };
 
 export const useChallenge = () => useContext(ChallengeContext);
+

@@ -3,36 +3,42 @@ import { execucaoService } from '../services/api';
 import { FaPlay } from 'react-icons/fa';
 
 export const RunButton = () => {
-  const { desafioAtual, codigo, linguagem, setCarregando, setResultados } = useChallenge();
+  const { activeChallenge, code, language, setIsLoading, setExecutionResults } = useChallenge();
 
-  const executar = async () => {
-    if (!codigo.trim()) {
-      alert('Escreva algum código antes de executar!');
+
+
+  const runCode = async () => {
+    if (!code.trim()) {
+      alert('Write some code before running!');
       return;
     }
 
-    setCarregando(true);
-    setResultados(null);
+    setIsLoading(true);
+    setExecutionResults(null);
+
 
     try {
-      const response = await execucaoService.executar(desafioAtual.id, codigo, linguagem);
-      setResultados(response.data);
+      const response = await execucaoService.executar(activeChallenge.id, code, language);
+      setExecutionResults(response.data);
+
     } catch (error) {
-      console.error('Erro ao executar:', error);
-      setResultados({
-        passou: false,
-        mensagem: 'Erro ao executar o código',
-        resultados: []
+      console.error('Execution error:', error);
+      setExecutionResults({
+        passed: false,
+        message: 'Error executing the code',
+        testResults: []
       });
     } finally {
-      setCarregando(false);
+      setIsLoading(false);
     }
   };
 
   return (
-    <button className="run-button" onClick={executar}>
+    <button className="run-button" onClick={runCode}>
       <FaPlay />
-      Rodar Código
+      Run Code
+
     </button>
   );
 };
+

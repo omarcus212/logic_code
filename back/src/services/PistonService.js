@@ -1,97 +1,96 @@
 import { VM } from 'vm2';
 import { execSync } from 'child_process';
-import { writeFileSync, unlinkSync } from 'fs';
+import { unlinkSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 export const PistonService = {
-  async executar(codigo, linguagem) {
+  async execute(code, language) {
     try {
-      if (linguagem === 'javascript' || linguagem === 'js') {
-        return await this.executarJavaScript(codigo);
-      } else if (linguagem === 'php') {
-        return await this.executarPHP(codigo);
-      } else {
-        return {
-          sucesso: false,
-          output: null,
-          erro: `Linguagem não suportada: ${linguagem}`
-        };
+      if (language === 'javascript' || language === 'js') {
+        return this.executeJavaScript(code);
       }
-    } catch (error) {
-      console.error('Erro ao executar código:', error);
+
+      if (language === 'php') {
+        return this.executePhp(code);
+      }
+
       return {
-        sucesso: false,
+        success: false,
         output: null,
-        erro: error.message
+        error: `Unsupported language: ${language}`
+      };
+    } catch (error) {
+      console.error('Execution error:', error);
+      return {
+        success: false,
+        output: null,
+        error: error.message
       };
     }
   },
 
-  async executarJavaScript(codigo) {
+  async executeJavaScript(code) {
     return new Promise((resolve) => {
       try {
         let output = '';
-        
-        // Cria um sandbox seguro
+
         const vm = new VM({
-          timeout: 5000, // 5 segundos de timeout
+          timeout: 5000,
           sandbox: {
             console: {
               log: (...args) => {
-                output += args.map(arg => 
-                  typeof arg === 'object' ? JSON.stringify(arg) : String(arg)
-                ).join(' ') + '\n';
+                output +=
+                  args
+                    .map((arg) => (typeof arg === 'object' ? JSON.stringify(arg) : String(arg)))
+                    .join(' ') + '\n';
               }
             }
           }
         });
 
-        // Executa o código
-        vm.run(codigo);
+        vm.run(code);
 
         resolve({
-          sucesso: true,
+          success: true,
           output: output.trim(),
-          erro: ''
+          error: ''
         });
       } catch (error) {
         resolve({
-          sucesso: false,
+          success: false,
           output: null,
-          erro: error.message
+          error: error.message
         });
       }
     });
   },
 
-  async executarPHP(codigo) {
+  async executePhp(code) {
     return new Promise((resolve) => {
       try {
-        // Cria um arquivo temporário
-        const arquivoTemp = join(process.cwd(), `temp_${Date.now()}.php`);
-        writeFileSync(arquivoTemp, codigo);
+        const tempFile = join(process.cwd(), `temp_${Date.now()}.php`);
+        writeFileSync(tempFile, code);
 
-        // Executa o PHP
-        const output = execSync(`php ${arquivoTemp}`, {
+        const output = execSync(`php ${tempFile}`, {
           timeout: 5000,
           encoding: 'utf-8'
         });
 
-        // Remove o arquivo temporário
-        unlinkSync(arquivoTemp);
+        unlinkSync(tempFile);
 
         resolve({
-          sucesso: true,
+          success: true,
           output: output.trim(),
-          erro: ''
+          error: ''
         });
       } catch (error) {
         resolve({
-          sucesso: false,
+          success: false,
           output: null,
-          erro: error.message
+          error: error.message
         });
       }
     });
   }
 };
+

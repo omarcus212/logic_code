@@ -8,26 +8,26 @@ const __dirname = dirname(__filename);
 const caminhoJson = join(__dirname, '../data/desafios.json');
 
 // Carrega os desafios na memória ao iniciar
-let desafios = JSON.parse(readFileSync(caminhoJson, 'utf-8'));
+let challenges = JSON.parse(readFileSync(caminhoJson, 'utf-8'));
 
 export const JsonService = {
-  listarTodos() {
-    return desafios;
+  listAll() {
+    return challenges;
   },
 
-  buscarPorId(id) {
-    return desafios.find(d => d.id === parseInt(id));
+  getById(id) {
+    return challenges.find(d => d.id === parseInt(id));
   },
 
-  adicionar(novoDesafio) {
-    const id = desafios.length > 0 ? Math.max(...desafios.map(d => d.id)) + 1 : 1;
-    const desafioComId = { ...novoDesafio, id };
-    desafios.push(desafioComId);
-    this.salvar();
-    return desafioComId;
+  add(newChallenge) {
+    const id = challenges.length > 0 ? Math.max(...challenges.map(d => d.id)) + 1 : 1;
+    const challengeWithId = { ...newChallenge, id };
+    challenges.push(challengeWithId);
+    this.save();
+    return challengeWithId;
   },
 
-  salvar() {
-    writeFileSync(caminhoJson, JSON.stringify(desafios, null, 2));
+  save() {
+    writeFileSync(caminhoJson, JSON.stringify(challenges, null, 2));
   }
 };

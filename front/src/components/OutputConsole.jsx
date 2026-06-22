@@ -2,59 +2,61 @@ import { useChallenge } from '../context/ChallengeContext';
 import { FaCheckCircle, FaTimesCircle, FaSpinner } from 'react-icons/fa';
 
 export const OutputConsole = () => {
-  const { resultados, carregando } = useChallenge();
+  const { executionResults, isLoading } = useChallenge();
 
-  if (carregando) {
+  if (isLoading) {
     return (
       <div className="output-console loading">
         <FaSpinner className="spin" />
-        <p>Executando código...</p>
+        <p>Executing code...</p>
       </div>
     );
   }
 
-  if (!resultados) {
+  if (!executionResults) {
     return (
       <div className="output-console empty">
-        <p>Clique em "Rodar Código" para testar sua solução</p>
+        <p>Click "Run Code" to test your solution</p>
       </div>
     );
   }
 
   return (
-    <div className={`output-console ${resultados.passou ? 'success' : 'error'}`}>
+    <div className={`output-console ${executionResults.passed ? 'success' : 'error'}`}>
       <div className="output-header">
-        {resultados.passou ? (
+        {executionResults.passed ? (
           <>
             <FaCheckCircle />
-            <span>{resultados.mensagem}</span>
+            <span>{executionResults.message}</span>
           </>
         ) : (
           <>
             <FaTimesCircle />
-            <span>{resultados.mensagem}</span>
+            <span>{executionResults.message}</span>
           </>
         )}
       </div>
 
       <div className="output-results">
-        {resultados.resultados.map((r, index) => (
-          <div key={index} className={`result-item ${r.passou ? 'passed' : 'failed'}`}>
+        {executionResults.testResults.map((r, index) => (
+          <div key={index} className={`result-item ${r.passed ? 'passed' : 'failed'}`}>
             <div className="result-header">
-              {r.passou ? <FaCheckCircle /> : <FaTimesCircle />}
-              <strong>Teste {index + 1}</strong>
-              <span className="test-input">Input: {JSON.stringify(r.teste)}</span>
+              {r.passed ? <FaCheckCircle /> : <FaTimesCircle />}
+              <strong>Test {index + 1}</strong>
+              <span className="test-input">Input: {JSON.stringify(r.input)}</span>
             </div>
+
             <div className="result-details">
               <div className="expected">
-                <strong>Esperado:</strong> {JSON.stringify(r.esperado)}
+                <strong>Expected:</strong> {JSON.stringify(r.expected)}
               </div>
               <div className="received">
-                <strong>Recebido:</strong> {JSON.stringify(r.recebido)}
+                <strong>Received:</strong> {JSON.stringify(r.received)}
               </div>
-              {!r.passou && r.erro && (
+
+              {!r.passed && r.error && (
                 <div className="error-message">
-                  <strong>Erro:</strong> {r.erro}
+                  <strong>Error:</strong> {r.error}
                 </div>
               )}
             </div>
@@ -64,3 +66,4 @@ export const OutputConsole = () => {
     </div>
   );
 };
+

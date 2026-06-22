@@ -1,24 +1,26 @@
 import { useChallenge } from '../context/ChallengeContext';
 
 export const LanguageSelector = () => {
-  const { linguagem, setLinguagem, setCodigo } = useChallenge();
+  const { language, setLanguage, setCode } = useChallenge();
 
-  const trocarLinguagem = (novaLinguagem) => {
-    setLinguagem(novaLinguagem);
-    setCodigo('');
+  const changeLanguage = (newLanguage) => {
+    setLanguage(newLanguage);
+    setCode('');
   };
 
   return (
     <div className="language-selector">
       <button 
-        className={linguagem === 'javascript' ? 'active' : ''}
-        onClick={() => trocarLinguagem('javascript')}
+        className={language === 'javascript' ? 'active' : ''}
+        onClick={() => changeLanguage('javascript')}
+
       >
         JavaScript
       </button>
       <button 
-        className={linguagem === 'php' ? 'active' : ''}
-        onClick={() => trocarLinguagem('php')}
+        className={language === 'php' ? 'active' : ''}
+        onClick={() => changeLanguage('php')}
+
       >
         PHP
       </button>

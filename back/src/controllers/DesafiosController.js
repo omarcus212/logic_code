@@ -1,23 +1,24 @@
 import { JsonService } from '../services/JsonService.js';
 
-export const DesafiosController = {
-  listar(req, res) {
-    const desafios = JsonService.listarTodos();
-    res.json(desafios);
+export const ChallengesController = {
+  list(req, res) {
+    const challenges = JsonService.listAll();
+    res.json(challenges);
   },
 
-  buscarPorId(req, res) {
-    const desafio = JsonService.buscarPorId(req.params.id);
-    
-    if (!desafio) {
-      return res.status(404).json({ erro: 'Desafio não encontrado' });
+  getById(req, res) {
+    const challenge = JsonService.getById(req.params.id);
+
+    if (!challenge) {
+      return res.status(404).json({ error: 'Challenge not found' });
     }
-    
-    res.json(desafio);
+
+    res.json(challenge);
   },
 
-  criar(req, res) {
-    const novoDesafio = JsonService.adicionar(req.body);
-    res.status(201).json(novoDesafio);
+  create(req, res) {
+    const newChallenge = JsonService.add(req.body);
+    res.status(201).json(newChallenge);
   }
 };
+

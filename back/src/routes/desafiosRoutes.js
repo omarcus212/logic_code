@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { DesafiosController } from '../controllers/DesafiosController.js';
+import { ChallengesController } from '../controllers/DesafiosController.js';
 
 const router = Router();
 
-router.get('/', DesafiosController.listar);
-router.get('/:id', DesafiosController.buscarPorId);
-router.post('/', DesafiosController.criar);
+router.get('/', ChallengesController.list);
+router.get('/:id', ChallengesController.getById);
+router.post('/', ChallengesController.create);
 
 export default router;
+
+

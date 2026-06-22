@@ -2,36 +2,40 @@ import { useChallenge } from '../context/ChallengeContext';
 import { FaBook } from 'react-icons/fa';
 
 export const ChallengePanel = () => {
-  const { desafioAtual } = useChallenge();
+  const { activeChallenge } = useChallenge();
 
-  if (!desafioAtual) {
-    return <div className="challenge-panel">Carregando...</div>;
+  if (!activeChallenge) {
+    return <div className="challenge-panel">Loading...</div>;
   }
 
   return (
     <div className="challenge-panel">
       <div className="challenge-header">
         <FaBook />
-        <h2>{desafioAtual.titulo}</h2>
+        <h2>{activeChallenge.titulo}</h2>
       </div>
+
       
       <div className="challenge-content">
         <pre className="challenge-description">
-          {desafioAtual.descricao}
+          {activeChallenge.descricao}
         </pre>
+
       </div>
 
       <div className="challenge-tests">
-        <h3>Casos de Teste</h3>
-        {desafioAtual.casosDeTeste.map((teste, index) => (
+        <h3>Test Cases</h3>
+        {activeChallenge.casosDeTeste.map((testCase, index) => (
+
           <div key={index} className="test-case">
             <div className="test-input">
-              <strong>Input:</strong> {JSON.stringify(teste.input)}
+              <strong>Input:</strong> {JSON.stringify(testCase.input)}
             </div>
             <div className="test-output">
-              <strong>Output Esperado:</strong> {JSON.stringify(teste.outputEsperado)}
+              <strong>Expected Output:</strong> {JSON.stringify(testCase.outputEsperado)}
             </div>
           </div>
+
         ))}
       </div>
     </div>

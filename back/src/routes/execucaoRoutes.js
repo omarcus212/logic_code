@@ -1,8 +1,10 @@
 import { Router } from 'express';
-import { ExecucaoController } from '../controllers/ExecucaoController.js';
+import { ExecutionController } from '../controllers/ExecucaoController.js';
 
 const router = Router();
 
-router.post('/', ExecucaoController.executar);
+router.post('/', ExecutionController.execute);
 
 export default router;
+
+
