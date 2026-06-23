@@ -2,7 +2,7 @@ import { useChallenge } from '../context/ChallengeContext';
 import { FaCode } from 'react-icons/fa';
 
 export const Header = () => {
-  const { desafios, desafioAtual, selecionarDesafio } = useChallenge();
+  const { challenges, activeChallenge, selectChallenge } = useChallenge();
 
   return (
     <header className="header">
@@ -14,10 +14,10 @@ export const Header = () => {
       <div className="header-selector">
         <label>Desafio:</label>
         <select 
-          value={desafioAtual?.id || ''}
-          onChange={(e) => selecionarDesafio(parseInt(e.target.value))}
+          value={activeChallenge?.id || ''}
+          onChange={(e) => selectChallenge(parseInt(e.target.value))}
         >
-          {desafios.map(d => (
+          {challenges.map(d => (
             <option key={d.id} value={d.id}>
               #{d.id} - {d.titulo}
             </option>
